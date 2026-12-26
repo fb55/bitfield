@@ -50,6 +50,20 @@ describe("Bitfield", () => {
     });
 
     describe("`set`", () => {
+        it("should reach bits past 2 ** 31", () => {
+            // 256 MiB, mapped lazily: the test touches only the last page.
+            const field = new BitField(2 ** 31 + 16);
+            field.set(2 ** 31 + 1);
+            field.setAll([true], 2 ** 31 + 9);
+            const indexes: number[] = [];
+            field.forEach((isSet, index) => {
+                if (isSet) indexes.push(index);
+            }, 2 ** 31);
+            expect(indexes).toStrictEqual([2 ** 31 + 1, 2 ** 31 + 9]);
+            expect(field.get(2 ** 31 + 1)).toBe(true);
+            expect(field).toHaveLength(2 ** 31 + 16);
+        });
+
         it("should reproduce written data", () => {
             const field = new BitField(data.length);
 

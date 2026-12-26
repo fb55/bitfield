@@ -43,7 +43,7 @@ export default class BitField {
 
     /** The number of bits in the bitfield. */
     get length(): number {
-        return this.buffer.length << 3;
+        return this.buffer.length * 8;
     }
 
     /**
@@ -52,7 +52,7 @@ export default class BitField {
      * @returns A boolean indicating whether the `i`th bit is set.
      */
     get(bitIndex: number): boolean {
-        const byteIndex = bitIndex >> 3;
+        const byteIndex = Math.floor(bitIndex / 8);
         return (
             byteIndex < this.buffer.length &&
             !!(this.buffer[byteIndex] & (0b1000_0000 >> (bitIndex % 8)))
@@ -68,7 +68,7 @@ export default class BitField {
      */
     // eslint-disable-next-line unicorn/consistent-boolean-name -- `value` is a public API parameter name; renaming would be a breaking change.
     set(bitIndex: number, value = true): void {
-        const byteIndex = bitIndex >> 3;
+        const byteIndex = Math.floor(bitIndex / 8);
 
         if (value) {
             if (byteIndex >= this.buffer.length) {
@@ -105,7 +105,8 @@ export default class BitField {
             this.buffer = newBuffer;
         }
 
-        let byteIndex = offset >> 3;
+        // Exact division keeps `byteIndex` a small integer, so the loop stays fast.
+        let byteIndex = (offset - (offset % 8)) / 8;
         let bitMask = 0b1000_0000 >> (offset % 8);
         // eslint-disable-next-line unicorn/no-for-loop -- `array` is `ArrayLike`, not guaranteed iterable.
         for (let index = 0; index < array.length; index++) {
@@ -142,7 +143,8 @@ export default class BitField {
         start = 0,
         end: number = this.buffer.length * 8,
     ): void {
-        let byteIndex = start >> 3;
+        // Exact division keeps `byteIndex` a small integer, so the loop stays fast.
+        let byteIndex = (start - (start % 8)) / 8;
         let bitMask = 0b1000_0000 >> (start % 8);
 
         for (let bitIndex = start; bitIndex < end; bitIndex++) {
