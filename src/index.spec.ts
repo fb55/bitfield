@@ -141,6 +141,12 @@ describe("Bitfield", () => {
                 }
             });
 
+            it("should grow up to sizes of 2 ** 32 bits", () => {
+                const field = new BitField(0, { grow: 2 ** 32 });
+                field.set(100);
+                expect(field.get(100)).toBe(true);
+            });
+
             it("should restrict growth to growth option", () => {
                 const smallGrowField = new BitField(0, { grow: 50 });
 

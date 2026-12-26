@@ -4,7 +4,7 @@
  * @returns The number of bytes that are needed to store the given number of bits.
  */
 function bitsToBytes(numberOfBits: number): number {
-    return (numberOfBits >> 3) + Number(numberOfBits % 8 !== 0);
+    return Math.ceil(numberOfBits / 8);
 }
 
 interface BitFieldOptions {
@@ -36,12 +36,7 @@ export default class BitField {
      * @param options Configuration for bitfield growth behavior.
      */
     constructor(data: number | Uint8Array = 0, options?: BitFieldOptions) {
-        const grow = options?.grow;
-        this.grow = grow
-            ? Number.isFinite(grow)
-                ? bitsToBytes(grow)
-                : grow
-            : 0;
+        this.grow = bitsToBytes(options?.grow ?? 0);
         this.buffer =
             typeof data === "number" ? new Uint8Array(bitsToBytes(data)) : data;
     }
