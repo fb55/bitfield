@@ -115,11 +115,8 @@ export default class BitField {
         // eslint-disable-next-line unicorn/no-for-loop -- `array` is `ArrayLike`, not guaranteed iterable.
         for (let index = 0; index < array.length; index++) {
             const isElement = array[index];
-            if (isElement) {
-                this.buffer[byteIndex] |= bitMask;
-            } else {
-                this.buffer[byteIndex] &= ~bitMask;
-            }
+            this.buffer[byteIndex] =
+                (this.buffer[byteIndex] & ~bitMask) | (isElement ? bitMask : 0);
 
             if (bitMask === 1) {
                 byteIndex += 1;
