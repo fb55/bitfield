@@ -15,6 +15,7 @@ describe("bitfield", () => {
 
         it("should assume size 0 if no data or size passed in", () => {
             const field = new BitField();
+
             expect(field.buffer).not.toBeNull();
             expect(field).toHaveLength(0);
         });
@@ -23,6 +24,7 @@ describe("bitfield", () => {
             const original = new BitField(0, { grow: 100 });
             original.set(15);
             const copy = new BitField(original.buffer);
+
             expect(copy.get(15)).toBe(true);
         });
 
@@ -73,7 +75,9 @@ describe("bitfield", () => {
         it("should support disabling a field", () => {
             const field = new BitField(0, { grow: 100 });
             field.set(3, true);
+
             expect(field.get(3)).toBe(true);
+
             field.set(3, false);
 
             // Check the first 10 indices, to ensure we only mutated a single field
@@ -95,6 +99,7 @@ describe("bitfield", () => {
         it("should ignore disables out of bounds", () => {
             const field = new BitField(0, { grow: 100 });
             field.set(3, false);
+
             expect(field.buffer).toHaveLength(0);
         });
 
@@ -106,6 +111,7 @@ describe("bitfield", () => {
                     index += 8 + Math.floor(32 * Math.random());
 
                     const oldLength = field.buffer.length;
+
                     expect(field.get(index)).toBe(false);
 
                     // Should not have grown for get()
@@ -121,7 +127,6 @@ describe("bitfield", () => {
 
             it("should be able to grow to infinity", () => {
                 const growField = new BitField(data.length, {
-                    // eslint-disable-next-line unicorn/prefer-global-number-constants -- biome's lint/style/useNumberNamespace requires the namespaced form; keep both linters happy.
                     grow: Number.POSITIVE_INFINITY,
                 });
 
@@ -129,10 +134,13 @@ describe("bitfield", () => {
                     index += 8 + Math.floor(32 * Math.random());
 
                     const oldLength = growField.buffer.length;
+
                     expect(growField.get(index)).toBe(false);
                     // Should not have grown for get()
                     expect(growField.buffer).toHaveLength(oldLength);
+
                     growField.set(index, true);
+
                     // Should have grown for set()
                     expect(growField.buffer.length).toBeGreaterThanOrEqual(
                         Math.ceil((index + 1) / 8),
@@ -224,6 +232,7 @@ describe("bitfield", () => {
             field.forEach((bit, index) => {
                 expect(index).toBe(values.length);
                 expect(field.get(index)).toBe(bit);
+
                 values.push(bit);
             });
 
@@ -242,6 +251,7 @@ describe("bitfield", () => {
             field.forEach(
                 (bit, index) => {
                     expect(field.get(index)).toBe(bit);
+
                     values.push(bit);
                 },
                 3,
@@ -256,6 +266,7 @@ describe("bitfield", () => {
         it("should return true for an empty BitField", () => {
             // A BitField with 10 bits, all unset
             const field = new BitField(10);
+
             expect(field.isEmpty()).toBe(true);
         });
 
@@ -263,6 +274,7 @@ describe("bitfield", () => {
             const field = new BitField(10);
             // Set the 6th bit
             field.set(5);
+
             expect(field.isEmpty()).toBe(false);
         });
 
@@ -271,6 +283,7 @@ describe("bitfield", () => {
             field.set(3);
             // Unset the 4th bit
             field.set(3, false);
+
             expect(field.isEmpty()).toBe(true);
         });
     });

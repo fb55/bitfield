@@ -1,6 +1,6 @@
 /**
  * Converts a number of bits to a number of bytes.
- * @param numberOfBits The number of bits to convert.
+ * @param numberOfBits - The number of bits to convert.
  * @returns The number of bytes that are needed to store the given number of bits.
  */
 function bitsToBytes(numberOfBits: number): number {
@@ -32,8 +32,8 @@ export default class BitField {
 
     /**
      * Constructs a BitField.
-     * @param data Either a number representing the maximum number of supported bits, or a Uint8Array.
-     * @param options Configuration for bitfield growth behavior.
+     * @param data - Either a number representing the maximum number of supported bits, or a Uint8Array.
+     * @param options - Configuration for bitfield growth behavior.
      */
     constructor(data: number | Uint8Array = 0, options?: BitFieldOptions) {
         const grow = options?.grow ?? 0;
@@ -52,7 +52,7 @@ export default class BitField {
 
     /**
      * Get a particular bit.
-     * @param bitIndex Bit index to retrieve.
+     * @param bitIndex - Bit index to retrieve.
      * @returns A boolean indicating whether the `i`th bit is set.
      */
     get(bitIndex: number): boolean {
@@ -67,10 +67,9 @@ export default class BitField {
      * Set a particular bit.
      *
      * Will grow the underlying array if the bit is out of bounds and the `grow` option is set.
-     * @param bitIndex Bit index to set.
-     * @param value Value to set the bit to. Defaults to `true`.
+     * @param bitIndex - Bit index to set.
+     * @param value - Value to set the bit to. Defaults to `true`.
      */
-    // eslint-disable-next-line unicorn/consistent-boolean-name -- `value` is a public API parameter name; renaming would be a breaking change.
     set(bitIndex: number, value = true): void {
         const byteIndex = bitIndex >> 3;
 
@@ -94,8 +93,8 @@ export default class BitField {
 
     /**
      * Sets a value or an array of values.
-     * @param array An array of booleans to set.
-     * @param offset The bit offset at which the values are to be written.
+     * @param array - An array of booleans to set.
+     * @param offset - The bit offset at which the values are to be written.
      */
     setAll(array: ArrayLike<boolean>, offset = 0): void {
         const targetLength = Math.min(
@@ -111,7 +110,7 @@ export default class BitField {
 
         let byteIndex = offset >> 3;
         let bitMask = 0b1000_0000 >> (offset % 8);
-        // eslint-disable-next-line unicorn/no-for-loop -- `array` is `ArrayLike`, not guaranteed iterable.
+        // oxlint-disable-next-line typescript/prefer-for-of -- `array` is `ArrayLike`, not guaranteed iterable.
         for (let index = 0; index < array.length; index++) {
             const isElement = array[index];
             this.buffer[byteIndex] =
@@ -133,12 +132,11 @@ export default class BitField {
 
     /**
      * Loop through the bits in the bitfield.
-     * @param callbackfn Function to be called with the bit value and index.
-     * @param start Index of the first bit to look at.
-     * @param end Index of the first bit that should no longer be considered.
+     * @param callbackfn - Function to be called with the bit value and index.
+     * @param start - Index of the first bit to look at.
+     * @param end - Index of the first bit that should no longer be considered.
      */
     forEach(
-        // eslint-disable-next-line unicorn/consistent-boolean-name -- `bit` is part of the public callback signature; renaming would be a breaking change.
         callbackfn: (bit: boolean, index: number) => void,
         start = 0,
         end: number = this.buffer.length * 8,
@@ -163,6 +161,7 @@ export default class BitField {
      * @returns A boolean indicating whether all bits are unset.
      */
     isEmpty(): boolean {
+        // oxlint-disable-next-line typescript/prefer-for-of -- An index loop is faster on typed arrays.
         for (let index = 0; index < this.buffer.length; index++) {
             if (this.buffer[index] !== 0) {
                 return false;
