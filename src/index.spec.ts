@@ -3,7 +3,7 @@ import BitField from "./index.js";
 
 const data = Array.from("011011100110111", Number).map(Boolean);
 
-describe("Bitfield", () => {
+describe("bitfield", () => {
     describe("constructor", () => {
         it("should be empty when initialized", () => {
             const field = new BitField(data.length);
@@ -144,20 +144,23 @@ describe("Bitfield", () => {
             it("should restrict growth to growth option", () => {
                 const smallGrowField = new BitField(0, { grow: 50 });
 
-                for (let index = 0; index < 100; index++) {
+                for (let index = 0; index <= 55; index++) {
+                    smallGrowField.set(index, true);
+
+                    // Should have grown for set()
+                    expect(smallGrowField.buffer.length).toBeGreaterThanOrEqual(
+                        (index >> 3) + 1,
+                    );
+                    expect(smallGrowField.get(index)).toBe(true);
+                }
+
+                for (let index = 56; index < 100; index++) {
                     const oldLength = smallGrowField.buffer.length;
                     smallGrowField.set(index, true);
-                    if (index <= 55) {
-                        // Should have grown for set()
-                        expect(
-                            smallGrowField.buffer.length,
-                        ).toBeGreaterThanOrEqual((index >> 3) + 1);
-                        expect(smallGrowField.get(index)).toBe(true);
-                    } else {
-                        // Should not have grown for set()
-                        expect(smallGrowField.buffer).toHaveLength(oldLength);
-                        expect(smallGrowField.get(index)).toBe(false);
-                    }
+
+                    // Should not have grown for set()
+                    expect(smallGrowField.buffer).toHaveLength(oldLength);
+                    expect(smallGrowField.get(index)).toBe(false);
                 }
             });
         });
@@ -179,10 +182,12 @@ describe("Bitfield", () => {
 
             field.setAll(data, 3);
 
-            for (let index = 0; index < data.length; index++) {
-                expect(field.get(index)).toBe(
-                    index < 3 ? false : data[index - 3],
-                );
+            for (let index = 0; index < 3; index++) {
+                expect(field.get(index)).toBe(false);
+            }
+
+            for (let index = 3; index < data.length; index++) {
+                expect(field.get(index)).toBe(data[index - 3]);
             }
 
             for (let index = data.length + 3; index < 1e3; index++) {
@@ -195,10 +200,12 @@ describe("Bitfield", () => {
 
             field.setAll(data, 3);
 
-            for (let index = 0; index < data.length + 3; index++) {
-                expect(field.get(index)).toBe(
-                    index < 3 ? false : data[index - 3],
-                );
+            for (let index = 0; index < 3; index++) {
+                expect(field.get(index)).toBe(false);
+            }
+
+            for (let index = 3; index < data.length + 3; index++) {
+                expect(field.get(index)).toBe(data[index - 3]);
             }
 
             for (let index = data.length + 3; index < 1e3; index++) {
@@ -247,20 +254,23 @@ describe("Bitfield", () => {
 
     describe("`isEmpty`", () => {
         it("should return true for an empty BitField", () => {
-            const field = new BitField(10); // Assuming this creates a BitField with 10 bits, all unset
+            // A BitField with 10 bits, all unset
+            const field = new BitField(10);
             expect(field.isEmpty()).toBe(true);
         });
 
         it("should return false for a BitField with at least one bit set", () => {
             const field = new BitField(10);
-            field.set(5); // Set the 6th bit
+            // Set the 6th bit
+            field.set(5);
             expect(field.isEmpty()).toBe(false);
         });
 
         it("should return true for a BitField with all bits unset after some were set", () => {
             const field = new BitField(10);
             field.set(3);
-            field.set(3, false); // Unset the 4th bit
+            // Unset the 4th bit
+            field.set(3, false);
             expect(field.isEmpty()).toBe(true);
         });
     });
