@@ -36,17 +36,16 @@ export default class BitField {
      * @param options Configuration for bitfield growth behavior.
      */
     constructor(data: number | Uint8Array = 0, options?: BitFieldOptions) {
-        const grow = options?.grow;
-        this.grow = grow
-            ? Number.isFinite(grow)
-                ? bitsToBytes(grow)
-                : grow
-            : 0;
+        const grow = options?.grow ?? 0;
+        this.grow = Number.isFinite(grow) ? bitsToBytes(grow) : grow;
         this.buffer =
             typeof data === "number" ? new Uint8Array(bitsToBytes(data)) : data;
     }
 
-    /** The number of bits in the bitfield. */
+    /**
+     * The number of bits in the bitfield.
+     * @returns The number of bits, a multiple of 8.
+     */
     get length(): number {
         return this.buffer.length << 3;
     }
