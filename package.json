@@ -18,9 +18,7 @@
         }
     },
     "files": [
-        "dist",
-        "src",
-        "!**/*.spec.ts"
+        "dist"
     ],
     "bugs": {
         "url": "https://github.com/fb55/bitfield/issues"
