@@ -99,7 +99,7 @@ export default class BitField {
             this.grow,
         );
 
-        if (this.buffer.length < targetLength) {
+        if (this.buffer.length < targetLength && offset < this.grow * 8) {
             const newBuffer = new Uint8Array(targetLength);
             newBuffer.set(this.buffer);
             this.buffer = newBuffer;

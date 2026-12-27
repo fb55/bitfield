@@ -184,6 +184,18 @@ describe("Bitfield", () => {
     });
 
     describe("`setAll`", () => {
+        it("should skip growth when the first bit is beyond the growth limit", () => {
+            const field = new BitField(8, { grow: 16 });
+            field.setAll([true], 16);
+            expect(field).toHaveLength(8);
+        });
+
+        it("should still grow up to the offset of an empty write", () => {
+            const field = new BitField(8, { grow: 32 });
+            field.setAll([], 16);
+            expect(field).toHaveLength(16);
+        });
+
         it("should reproduce written data", () => {
             const field = new BitField(data.length);
 
