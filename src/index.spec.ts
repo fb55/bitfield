@@ -50,6 +50,20 @@ describe("Bitfield", () => {
     });
 
     describe("`set`", () => {
+        it("should reach bits past 2 ** 31", () => {
+            // 256 MiB, mapped lazily: the test touches only the last page.
+            const field = new BitField(2 ** 31 + 16);
+            field.set(2 ** 31 + 1);
+            field.setAll([true], 2 ** 31 + 9);
+            const indexes: number[] = [];
+            field.forEach((isSet, index) => {
+                if (isSet) indexes.push(index);
+            }, 2 ** 31);
+            expect(indexes).toStrictEqual([2 ** 31 + 1, 2 ** 31 + 9]);
+            expect(field.get(2 ** 31 + 1)).toBe(true);
+            expect(field).toHaveLength(2 ** 31 + 16);
+        });
+
         it("should reproduce written data", () => {
             const field = new BitField(data.length);
 
@@ -141,6 +155,12 @@ describe("Bitfield", () => {
                 }
             });
 
+            it("should grow up to sizes of 2 ** 32 bits", () => {
+                const field = new BitField(0, { grow: 2 ** 32 });
+                field.set(100);
+                expect(field.get(100)).toBe(true);
+            });
+
             it("should restrict growth to growth option", () => {
                 const smallGrowField = new BitField(0, { grow: 50 });
 
@@ -164,6 +184,18 @@ describe("Bitfield", () => {
     });
 
     describe("`setAll`", () => {
+        it("should skip growth when the first bit is beyond the growth limit", () => {
+            const field = new BitField(8, { grow: 16 });
+            field.setAll([true], 16);
+            expect(field).toHaveLength(8);
+        });
+
+        it("should still grow up to the offset of an empty write", () => {
+            const field = new BitField(8, { grow: 32 });
+            field.setAll([], 16);
+            expect(field).toHaveLength(16);
+        });
+
         it("should reproduce written data", () => {
             const field = new BitField(data.length);
 
