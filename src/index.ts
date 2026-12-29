@@ -4,7 +4,7 @@
  * @returns The number of bytes that are needed to store the given number of bits.
  */
 function bitsToBytes(numberOfBits: number): number {
-    return (numberOfBits >> 3) + Number(numberOfBits % 8 !== 0);
+    return Math.ceil(numberOfBits / 8);
 }
 
 interface BitFieldOptions {
@@ -36,8 +36,7 @@ export default class BitField {
      * @param options - Configuration for bitfield growth behavior.
      */
     constructor(data: number | Uint8Array = 0, options?: BitFieldOptions) {
-        const grow = options?.grow ?? 0;
-        this.grow = Number.isFinite(grow) ? bitsToBytes(grow) : grow;
+        this.grow = bitsToBytes(options?.grow ?? 0);
         this.buffer =
             typeof data === "number" ? new Uint8Array(bitsToBytes(data)) : data;
     }
@@ -47,7 +46,7 @@ export default class BitField {
      * @returns The number of bits, a multiple of 8.
      */
     get length(): number {
-        return this.buffer.length << 3;
+        return this.buffer.length * 8;
     }
 
     /**
@@ -56,7 +55,7 @@ export default class BitField {
      * @returns A boolean indicating whether the `i`th bit is set.
      */
     get(bitIndex: number): boolean {
-        const byteIndex = bitIndex >> 3;
+        const byteIndex = Math.floor(bitIndex / 8);
         return (
             byteIndex < this.buffer.length &&
             !!(this.buffer[byteIndex] & (0b1000_0000 >> (bitIndex % 8)))
@@ -71,7 +70,7 @@ export default class BitField {
      * @param value - Value to set the bit to. Defaults to `true`.
      */
     set(bitIndex: number, value = true): void {
-        const byteIndex = bitIndex >> 3;
+        const byteIndex = Math.floor(bitIndex / 8);
 
         if (value) {
             if (byteIndex >= this.buffer.length) {
@@ -102,13 +101,14 @@ export default class BitField {
             this.grow,
         );
 
-        if (this.buffer.length < targetLength) {
+        if (this.buffer.length < targetLength && offset < this.grow * 8) {
             const newBuffer = new Uint8Array(targetLength);
             newBuffer.set(this.buffer);
             this.buffer = newBuffer;
         }
 
-        let byteIndex = offset >> 3;
+        // Exact division keeps `byteIndex` a small integer, so the loop stays fast.
+        let byteIndex = (offset - (offset % 8)) / 8;
         let bitMask = 0b1000_0000 >> (offset % 8);
         // oxlint-disable-next-line typescript/prefer-for-of -- `array` is `ArrayLike`, not guaranteed iterable.
         for (let index = 0; index < array.length; index++) {
@@ -141,7 +141,8 @@ export default class BitField {
         start = 0,
         end: number = this.buffer.length * 8,
     ): void {
-        let byteIndex = start >> 3;
+        // Exact division keeps `byteIndex` a small integer, so the loop stays fast.
+        let byteIndex = (start - (start % 8)) / 8;
         let bitMask = 0b1000_0000 >> (start % 8);
 
         for (let bitIndex = start; bitIndex < end; bitIndex++) {
