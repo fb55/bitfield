@@ -29,6 +29,7 @@ describe("bitfield", () => {
             expect(copy.get(15)).toBe(true);
         });
 
+        // oxlint-disable-next-line max-statements -- One check per size.
         it("correct size bitfield", () => {
             expect(new BitField(1).buffer).toHaveLength(1);
             expect(new BitField(1)).toHaveLength(8);
@@ -95,6 +96,7 @@ describe("bitfield", () => {
             }
         });
 
+        // oxlint-disable-next-line max-statements -- The checks build on one field.
         it("should support disabling a field", () => {
             const field = new BitField(0, { grow: 100 });
             field.set(3, true);
