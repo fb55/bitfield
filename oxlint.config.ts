@@ -223,8 +223,6 @@ export default defineConfig({
             // Contradict vitest/prefer-strict-boolean-matchers.
             "vitest/prefer-to-be-truthy",
             "vitest/prefer-to-be-falsy",
-            // A test checks the cases of one call; 14 tests have more than five.
-            "vitest/max-expects",
         ),
     },
     overrides: [

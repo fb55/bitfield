@@ -58,8 +58,7 @@ export default class BitField {
         const byteIndex = Math.floor(bitIndex / 8);
         return (
             byteIndex < this.buffer.length &&
-            // oxlint-disable-next-line no-implicit-coercion -- `!!` is faster than `Boolean()`.
-            !!(this.buffer[byteIndex] & (0b1000_0000 >> (bitIndex % 8)))
+            (this.buffer[byteIndex] & (0b1000_0000 >> (bitIndex % 8))) !== 0
         );
     }
 
@@ -148,8 +147,7 @@ export default class BitField {
         let bitMask = 0b1000_0000 >> (start % 8);
 
         for (let bitIndex = start; bitIndex < end; bitIndex++) {
-            // oxlint-disable-next-line no-implicit-coercion -- `!!` is faster than `Boolean()`.
-            callbackfn(!!(this.buffer[byteIndex] & bitMask), bitIndex);
+            callbackfn((this.buffer[byteIndex] & bitMask) !== 0, bitIndex);
 
             if (bitMask === 1) {
                 byteIndex += 1;
