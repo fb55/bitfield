@@ -30,11 +30,11 @@ describe("bitfield", () => {
         });
 
         it("correct size bitfield", () => {
-            const bytes = [1, 8, 9, 16, 17].map(
+            const bytes = [1, 4, 8, 9, 16, 17].map(
                 (size) => new BitField(size).buffer.length,
             );
 
-            expect(bytes).toStrictEqual([1, 1, 2, 2, 3]);
+            expect(bytes).toStrictEqual([1, 1, 1, 2, 2, 3]);
             expect(new BitField(1)).toHaveLength(8);
             expect(new BitField(17)).toHaveLength(24);
         });
