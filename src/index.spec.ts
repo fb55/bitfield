@@ -30,24 +30,12 @@ describe("bitfield", () => {
         });
 
         it("correct size bitfield", () => {
-            expect(new BitField(1).buffer).toHaveLength(1);
+            const bytes = [1, 4, 8, 9, 16, 17].map(
+                (size) => new BitField(size).buffer.length,
+            );
+
+            expect(bytes).toStrictEqual([1, 1, 1, 2, 2, 3]);
             expect(new BitField(1)).toHaveLength(8);
-            expect(new BitField(2).buffer).toHaveLength(1);
-            expect(new BitField(3).buffer).toHaveLength(1);
-            expect(new BitField(4).buffer).toHaveLength(1);
-            expect(new BitField(5).buffer).toHaveLength(1);
-            expect(new BitField(6).buffer).toHaveLength(1);
-            expect(new BitField(7).buffer).toHaveLength(1);
-            expect(new BitField(8).buffer).toHaveLength(1);
-            expect(new BitField(9).buffer).toHaveLength(2);
-            expect(new BitField(10).buffer).toHaveLength(2);
-            expect(new BitField(11).buffer).toHaveLength(2);
-            expect(new BitField(12).buffer).toHaveLength(2);
-            expect(new BitField(13).buffer).toHaveLength(2);
-            expect(new BitField(14).buffer).toHaveLength(2);
-            expect(new BitField(15).buffer).toHaveLength(2);
-            expect(new BitField(16).buffer).toHaveLength(2);
-            expect(new BitField(17).buffer).toHaveLength(3);
             expect(new BitField(17)).toHaveLength(24);
         });
     });
@@ -95,6 +83,7 @@ describe("bitfield", () => {
             }
         });
 
+        // oxlint-disable-next-line max-statements -- The checks build on one field.
         it("should support disabling a field", () => {
             const field = new BitField(0, { grow: 100 });
             field.set(3, true);

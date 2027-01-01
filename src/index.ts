@@ -58,7 +58,7 @@ export default class BitField {
         const byteIndex = Math.floor(bitIndex / 8);
         return (
             byteIndex < this.buffer.length &&
-            !!(this.buffer[byteIndex] & (0b1000_0000 >> (bitIndex % 8)))
+            (this.buffer[byteIndex] & (0b1000_0000 >> (bitIndex % 8))) !== 0
         );
     }
 
@@ -95,6 +95,7 @@ export default class BitField {
      * @param array - An array of booleans to set.
      * @param offset - The bit offset at which the values are to be written.
      */
+    // oxlint-disable-next-line max-statements -- The steps share the position in the buffer.
     setAll(array: ArrayLike<boolean>, offset = 0): void {
         const targetLength = Math.min(
             bitsToBytes(offset + array.length),
@@ -146,7 +147,7 @@ export default class BitField {
         let bitMask = 0b1000_0000 >> (start % 8);
 
         for (let bitIndex = start; bitIndex < end; bitIndex++) {
-            callbackfn(!!(this.buffer[byteIndex] & bitMask), bitIndex);
+            callbackfn((this.buffer[byteIndex] & bitMask) !== 0, bitIndex);
 
             if (bitMask === 1) {
                 byteIndex += 1;
