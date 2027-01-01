@@ -1,6 +1,6 @@
 {
     "name": "bitfield",
-    "version": "5.0.1",
+    "version": "5.1.0",
     "description": "a simple bitfield, compliant with the BitTorrent spec",
     "keywords": [
         "bitfield",
